@@ -746,10 +746,11 @@ currency.querySelector("#vcRefreshRates").addEventListener("click", () => {
 setInterval(() => {
   if (document.visibilityState === "visible") loadRates();
 }, 30 * 60 * 1000);
-
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && rates) loadRates();
 });
+
+function convert() {
     if (!rates) return;
 
     const value = Number(amount.value);
