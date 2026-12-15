@@ -688,32 +688,68 @@ function clearHistory() {
   tabs.querySelector("#vcCalcTab").onclick = () => showTab(false);
   tabs.querySelector("#vcMoneyTab").onclick = () => showTab(true);
 
-  async function loadRates() {
-    status.textContent = "Updating exchange rates...";
-    try {
-      const response = await fetch(
-        "https://open.er-api.com/v6/latest/USD"
-      );
-      if (!response.ok) throw new Error("Network error");
+  let isLoadingRates = false;
+let lastSuccessfulUpdate = null;
 
-      const data = await response.json();
-      if (data.result !== "success" || !data.rates) {
-        throw new Error("Rate service unavailable");
-      }
+async function loadRates() {
+  if (isLoadingRates) return;
 
-      rates = data.rates;
-      status.textContent =
-        "Last updated: " + data.time_last_update_utc;
+  isLoadingRates = true;
+  const refreshButton = currency.querySelector("#vcRefreshRates");
+  refreshButton.disabled = true;
+  refreshButton.textContent = "↻ Updating...";
 
-      convert();
-    } catch (error) {
-      status.textContent =
-        "Unable to load rates. Check your internet and try again.";
-      output.textContent = "Rates unavailable";
+  if (!rates) status.textContent = "Updating exchange rates...";
+
+  try {
+    const response = await fetch(
+      "https://open.er-api.com/v6/latest/USD",
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) throw new Error("Network error");
+
+    const data = await response.json();
+
+    if (data.result !== "success" || !data.rates) {
+      throw new Error("Rate service unavailable");
     }
-  }
 
-  function convert() {
+    rates = data.rates;
+    lastSuccessfulUpdate = new Date();
+
+    status.textContent =
+      "Rate data date: " + data.time_last_update_utc +
+      " • Checked: " + lastSuccessfulUpdate.toLocaleString();
+
+    convert();
+
+  } catch (error) {
+    status.textContent = rates
+      ? "Could not refresh. Showing previously loaded rates from " +
+        lastSuccessfulUpdate.toLocaleString() + ". Check your internet."
+      : "Unable to load rates. Check your internet and try again.";
+
+    if (!rates) output.textContent = "Rates unavailable";
+
+  } finally {
+    isLoadingRates = false;
+    refreshButton.disabled = false;
+    refreshButton.textContent = "↻ Refresh rates now";
+  }
+}
+
+currency.querySelector("#vcRefreshRates").addEventListener("click", () => {
+  loadRates();
+});
+
+setInterval(() => {
+  if (document.visibilityState === "visible") loadRates();
+}, 30 * 60 * 1000);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && rates) loadRates();
+});
     if (!rates) return;
 
     const value = Number(amount.value);
