@@ -690,7 +690,15 @@ function clearHistory() {
 
   let isLoadingRates = false;
 let lastSuccessfulUpdate = null;
-
+try {
+  const saved = JSON.parse(localStorage.getItem("vitchcalc-rates"));
+  if (saved) {
+    rates = saved.rates;
+    lastSuccessfulUpdate = new Date(saved.time);
+    status.textContent = "Saved rates from " + lastSuccessfulUpdate.toLocaleString();
+    convert();
+  }
+} catch (e) {}
 async function loadRates() {
   if (isLoadingRates) return;
 
