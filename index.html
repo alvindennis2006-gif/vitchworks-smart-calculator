@@ -695,6 +695,10 @@ try {
   if (saved) {
     rates = saved.rates;
     lastSuccessfulUpdate = new Date(saved.time);
+    try {
+  localStorage.setItem("vitchcalc-rates",
+    JSON.stringify({ rates, time: lastSuccessfulUpdate }));
+} catch (e) {}
     status.textContent = "Saved rates from " + lastSuccessfulUpdate.toLocaleString();
     convert();
   }
