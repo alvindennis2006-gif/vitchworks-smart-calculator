@@ -682,7 +682,7 @@ function clearHistory() {
     header.querySelector(".history-btn").style.display =
       isCurrency ? "none" : "";
 
-    if (isCurrency && !rates) loadRates();
+    if (isCurrency) loadRates();
   }
 
   tabs.querySelector("#vcCalcTab").onclick = () => showTab(false);
